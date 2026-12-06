@@ -4,6 +4,10 @@
 
 一只猫从猫碗里探头，手快就点它。无尽模式，不限时，随时暂停；点得越多猫缩得越快，还会同时探出两只。
 
+## 截图
+
+<img src="screenshots/home.png" width="260" alt="首页"> <img src="screenshots/gameplay.png" width="260" alt="游戏中"> <img src="screenshots/result.png" width="260" alt="结算">
+
 ## 玩法
 
 - 猫从 9 个猫碗里随机探头，点中 +1
