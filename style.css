@@ -1,0 +1,261 @@
+/* POP CAT · 打地鼠 — KAIROS 雾霾蓝主题，尺寸相对容器，不写死视口 */
+:root{
+  /* Pastel Cat Garden palette */
+  --bg-top:#dce7f4; --bg-mid:#c8d7e8; --bg-low:#e6eef7;
+  --panel:rgba(248,249,246,.85);
+  --ink:#344b66; --sub:#8296ad;
+  --accent:#7ea3cc; --accent-d:#52769e; --deco:#a7bcd9;
+  --milk:#f5f5f2;
+  --wall:#536a86; --depth:#344b68;
+  --radius:20px;
+  --font:"PingFang SC","Hiragino Sans GB","Microsoft YaHei","Noto Sans SC",system-ui,-apple-system,"Segoe UI",sans-serif;
+}
+*{box-sizing:border-box; -webkit-tap-highlight-color:transparent;}
+html,body{height:100%;}
+body{
+  margin:0; font-family:var(--font); color:var(--ink);
+  /* background art is sliced in three: top and bottom keep their native
+     proportions, only the quiet middle strip stretches to fill the height */
+  background-color:var(--bg-mid);
+  /* layer order matters: first listed paints on top. The stretched mid layer
+     must be LAST (bottom-most) or its full-area fill hides the bottom slice. */
+  background-image:url("assets/bg-top.jpg"), url("assets/bg-bot.jpg"), url("assets/bg-mid.jpg");
+  background-position:center top, center bottom, center center;
+  background-size:100% auto, 100% auto, 100% 100%;
+  background-repeat:no-repeat;
+  display:flex; align-items:stretch; justify-content:center;
+}
+#app{
+  position:relative; width:100%; max-width:560px; height:100%;
+  margin:0 auto; padding:18px 16px calc(22px + env(safe-area-inset-bottom, 0px));
+  display:flex; flex-direction:column;
+  user-select:none; -webkit-user-select:none;
+}
+.view{display:none; flex-direction:column; align-items:center; flex:1; min-height:0; position:relative; z-index:1;}
+.view.active{display:flex;}
+
+/* ---------- buttons ---------- */
+.btn{
+  font-family:inherit; font-size:16px; color:var(--ink);
+  background:linear-gradient(180deg,#ffffff,#edf2f8); border:1px solid rgba(255,255,255,.7);
+  border-radius:999px; padding:12px 30px; margin-top:12px; cursor:pointer;
+  box-shadow:0 5px 14px rgba(52,75,102,.14), inset 0 1px 2px rgba(255,255,255,.9),
+             inset 0 -3px 6px rgba(131,150,173,.18);
+  transition:transform .1s ease, box-shadow .1s ease;
+  touch-action:manipulation; min-width:200px;
+}
+.btn:active{transform:translateY(1.5px) scale(.98); box-shadow:0 2px 7px rgba(52,75,102,.14), inset 0 1px 2px rgba(255,255,255,.8), inset 0 -1px 3px rgba(131,150,173,.18);}
+.btn.primary{background:linear-gradient(180deg,#8fb0d4,var(--accent-d)); border-color:rgba(255,255,255,.35); color:#fff; font-weight:600;}
+.btn.ghost{background:rgba(248,249,246,.55); box-shadow:0 3px 10px rgba(52,75,102,.08);}
+.btn.small{min-width:0; padding:8px 18px; font-size:14px; margin-top:0;}
+.chip{
+  font-family:inherit; font-size:14px; color:var(--ink);
+  background:linear-gradient(180deg,#ffffff,#edf2f8); border:1px solid rgba(255,255,255,.7);
+  border-radius:999px; padding:7px 16px; cursor:pointer; touch-action:manipulation;
+  box-shadow:0 4px 10px rgba(52,75,102,.12), inset 0 1px 2px rgba(255,255,255,.9),
+             inset 0 -2px 5px rgba(131,150,173,.16);
+  transition:transform .1s ease, box-shadow .1s ease;
+}
+.chip:active{transform:translateY(1.5px); box-shadow:0 1px 5px rgba(52,75,102,.12), inset 0 1px 2px rgba(255,255,255,.8);}
+
+/* ---------- home (design: dreamy sky, title lives in the bg art) ---------- */
+#view-home{padding-top:clamp(118px, 19.5svh, 200px);}
+/* The user's pure background art (POP CAT title + clouds + paws baked in).
+   It fills the app column incl. its padding; cover, anchored to the top so
+   the baked-in title is never cropped vertically. No CSS title on top. */
+.home-bg{
+  position:absolute; z-index:-1;
+  inset:-18px -16px calc(-22px - env(safe-area-inset-bottom, 0px)) -16px;
+  background:url("assets/home-bg.jpg") center top / cover no-repeat;
+}
+.sr-only{position:absolute; width:1px; height:1px; overflow:hidden; clip:rect(0 0 0 0); white-space:nowrap;}
+.tagline{
+  margin:0 0 2px; color:#47688f; font-size:15px; letter-spacing:.12em; text-align:center;
+  display:flex; align-items:center; gap:12px;
+}
+.tagline::before,.tagline::after{
+  content:""; width:26px; height:2px; border-radius:2px; background:rgba(95,126,163,.45);
+}
+.home-cat{
+  position:relative; width:min(60vw,248px); aspect-ratio:1/1; margin:8px 0 2px;
+  animation:bob 2.6s ease-in-out infinite;
+}
+/* the shallow hole/base sits BEHIND the cat; the cat is always in front */
+.home-cat-base{
+  position:absolute; z-index:0; left:4%; right:4%; bottom:-3%; height:17%;
+  border-radius:50%;
+  background:radial-gradient(ellipse at center, rgba(233,240,250,.95) 0%, rgba(198,216,238,.75) 52%, rgba(168,192,222,.0) 74%);
+  box-shadow:inset 0 -6px 12px rgba(120,150,190,.35), inset 0 5px 9px rgba(255,255,255,.8);
+}
+.home-cat img{position:absolute; z-index:1; inset:0; width:100%; height:100%; object-fit:contain;
+  filter:drop-shadow(0 6px 10px rgba(52,75,102,.18));
+  transition:transform .12s ease;}
+.home-cat.pop img{transform:scale(1.045);}
+.home-cat .cat-op{opacity:0;}
+.home-cat.pop .cat-op{opacity:1;}
+.home-cat.pop .cat-p{opacity:0;}
+@keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-7px)}}
+/* home buttons follow the mockup capsules */
+#view-home .btn{
+  display:flex; align-items:center; justify-content:center; gap:10px;
+  width:min(78vw,318px); min-width:0; min-height:52px; padding:14px 30px; margin-top:16px;
+  font-size:18.5px; border-radius:999px;
+}
+#view-home .btn:focus-visible{outline:3px solid #52769e; outline-offset:2px;}
+#view-home .btn svg{width:23px; height:23px; flex:0 0 auto;}
+#view-home .btn.primary{
+  background:linear-gradient(180deg,#86abd2,#5f87b6); color:#fff; font-weight:700;
+  border:1px solid rgba(255,255,255,.5);
+  box-shadow:0 10px 22px rgba(82,118,158,.35), inset 0 1px 2px rgba(255,255,255,.55);
+}
+#view-home .btn.ghost{
+  background:rgba(255,255,255,.55); color:#41597a; font-weight:600;
+  border:1px solid rgba(255,255,255,.85);
+  box-shadow:0 8px 18px rgba(82,118,158,.18), inset 0 1px 2px rgba(255,255,255,.9);
+  backdrop-filter:blur(8px); -webkit-backdrop-filter:blur(8px);
+}
+#view-home .btn.ghost svg{color:#4a6a94;}
+.home-note{
+  margin-top:auto; padding-top:16px; color:#637d9e; font-size:12.5px; letter-spacing:.14em;
+  display:flex; align-items:center; gap:12px;
+}
+.note-line{display:inline-block; width:34px; height:1px; background:rgba(130,150,173,.55);}
+@media (max-width:340px){
+  .tagline{font-size:13.5px; letter-spacing:.06em;}
+  .tagline::before,.tagline::after{display:none;}
+}
+@media (prefers-reduced-motion: reduce){
+  .home-cat{animation:none;}
+  .home-cat img, #view-home .btn{transition:none;}
+}
+/* short screens: shrink the stack so nothing is pushed off the bottom */
+@media (max-height:720px){
+  #view-home{padding-top:13.5svh;}
+  .home-cat{width:min(56vw, 29svh);}
+  #view-home .btn{padding:11px 26px; margin-top:10px; font-size:17px;}
+}
+
+/* ---------- game HUD (compact) ---------- */
+.hud{
+  width:100%; display:flex; align-items:center; gap:10px;
+  background:var(--panel); border-radius:24px; border:1px solid rgba(255,255,255,.55);
+  padding:8px 12px; box-shadow:0 10px 24px rgba(52,75,102,.13), inset 0 1px 2px rgba(255,255,255,.8);
+  backdrop-filter:blur(10px); -webkit-backdrop-filter:blur(10px);
+}
+.hud-cat{flex:0 0 auto; width:40px; height:40px; color:var(--accent-d);}
+.hud-count{flex:0 0 auto; text-align:left;}
+.hud-label{font-size:11px; color:var(--sub); letter-spacing:.14em;}
+.hud-num{font-size:36px; font-weight:800; line-height:1.02; font-variant-numeric:tabular-nums;}
+.hud-num.bump{animation:bump .18s ease;}
+@keyframes bump{40%{transform:scale(1.14); color:var(--accent-d);}}
+.hud-div{flex:0 0 auto; width:1px; align-self:stretch; background:rgba(82,118,158,.22); margin:2px 0;}
+.hud-side{flex:1; min-width:0; display:flex; flex-direction:column; gap:2px; font-size:12.5px; color:var(--sub);}
+.hud-mini{display:flex; align-items:baseline; gap:6px; white-space:nowrap;}
+.hud-mini b{color:var(--ink); font-size:15px; font-variant-numeric:tabular-nums;}
+.hud-btns{display:flex; flex-direction:column; gap:6px;}
+.hud-btns .chip{display:flex; align-items:center; gap:5px; padding:6px 13px; font-size:13.5px;}
+.hud-btns .chip svg{width:14px; height:14px; flex:0 0 auto;}
+
+/* ---------- stage & holes: multi-layer 3D (Pastel Cat Garden) ----------
+   Light comes from the top-left for every hole. Layer order (back -> front):
+   ambient shadow -> base (thickness) -> outer ring -> inner wall -> depth ->
+   cat -> front ring/wall (clipped copy over the cat's lower body).        */
+#view-game{--hole:clamp(88px, 29vw, 132px);}
+#stage{
+  position:relative; width:100%; flex:1; min-height:0;
+  display:grid; grid-template-columns:repeat(3, var(--hole)); grid-template-rows:repeat(3, auto);
+  justify-content:center; align-content:center;
+  column-gap:clamp(18px, 5.5vw, 34px); row-gap:clamp(34px, 10vw, 52px);
+  padding:12px 0 4px;
+  touch-action:none;
+}
+.hole{
+  position:relative; width:var(--hole); aspect-ratio:1000/620; justify-self:center;
+  cursor:pointer;
+}
+/* ---------- holes: image layers + per-hole cat state ----------
+   Hole art is two transparent PNGs rendered once from the layered design
+   (identical canvas, so they align perfectly):
+     hole-back.png  = shadow + base + back ring + wall + depth
+     hole-front.png = the front ring/wall strip that occludes the cat
+   Layer order: back art -> cat (inside .cat-wrap) -> front art.        */
+/* Hole art = the user's own layered cat-bowl SVG, split into back/front
+   renders on the same 2000x1440 canvas (pixel-exact stacking). The drawn
+   front lip itself occludes the cat - no mask, no straight-line clip. */
+.hole .h-back,.hole .h-front{
+  position:absolute; width:100%; left:0; top:0; height:auto;
+  pointer-events:none; user-select:none; -webkit-user-drag:none;
+}
+.hole .h-back{z-index:1;}
+.hole .h-front{z-index:3;}
+/* the cat may overflow above the hole (head) but never spills below it */
+.hole .cat-wrap{
+  position:absolute; inset:0; z-index:2; pointer-events:none;
+  clip-path:inset(-60% -20% 20% -20%);
+}
+.hole .cat{
+  position:absolute; left:50%; bottom:40%; width:48%; aspect-ratio:1/1;
+  transform:translate(-50%,64%) scale(.93); opacity:0;
+  transition:transform .17s ease-in, opacity .13s ease-in;
+  pointer-events:none;
+  filter:drop-shadow(0 4px 5px rgba(28,43,64,.28));
+}
+.hole.st-appearing .cat,.hole.st-visible .cat{
+  transform:translate(-50%,0) scale(1); opacity:1;
+  transition:transform .21s cubic-bezier(.34,1.45,.64,1), opacity .12s ease-out;
+}
+.hole.st-disappearing .cat{
+  transform:translate(-50%,58%) scale(.94); opacity:0;
+  transition:transform .17s ease-in, opacity .15s ease-in;
+}
+.hole .cat img{position:absolute; inset:0; width:100%; height:100%; object-fit:contain;}
+.hole.st-visible .cat img{animation:sway 1.9s ease-in-out infinite alternate; transform-origin:50% 92%;}
+@keyframes sway{from{transform:rotate(-1.4deg)}to{transform:rotate(1.4deg)}}
+.hole .cat .cat-op{opacity:0;}
+.hole .cat.popping .cat-op{opacity:1;}
+.hole .cat.popping .cat-p{opacity:0;}
+.stage-tip{
+  align-self:center; display:flex; align-items:center; gap:7px;
+  margin:12px 0 0; padding:8px 18px;
+  background:var(--panel); border:1px solid rgba(255,255,255,.55); border-radius:999px;
+  box-shadow:0 5px 14px rgba(52,75,102,.10), inset 0 1px 2px rgba(255,255,255,.8);
+  backdrop-filter:blur(8px); -webkit-backdrop-filter:blur(8px);
+  color:var(--sub); font-size:13px; text-align:center;
+}
+.stage-tip svg{width:17px; height:17px; color:var(--accent); flex:0 0 auto;}
+
+/* ---------- settings ---------- */
+.settings-head{width:100%; display:flex; align-items:center; gap:12px; margin-bottom:6px;}
+.settings-head h2{margin:0; font-size:21px;}
+.card{
+  width:100%; background:var(--panel); border-radius:var(--radius);
+  padding:16px 18px; margin-top:12px; box-shadow:0 6px 18px rgba(47,67,86,.08);
+}
+.card h3{margin:0 0 8px; font-size:16.5px;}
+.row{display:flex; align-items:center; justify-content:space-between; gap:14px; padding:7px 0; font-size:15px;}
+.row.btns{justify-content:flex-start; flex-wrap:wrap;}
+.row input[type=range]{flex:1; accent-color:var(--accent-d);}
+.switch{width:46px; height:26px; accent-color:var(--accent-d);}
+.file-name{color:var(--sub); font-size:13px; text-align:right; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; max-width:55%;}
+.hint{margin:8px 0 0; color:var(--sub); font-size:12.5px; line-height:1.5;}
+
+/* ---------- overlays ---------- */
+.overlay{
+  position:absolute; inset:0; z-index:10;
+  background:rgba(47,67,86,.38); backdrop-filter:blur(3px);
+  display:flex; align-items:center; justify-content:center; padding:20px;
+}
+.overlay[hidden]{display:none;}
+.sheet{
+  background:var(--panel); border-radius:24px; padding:26px 24px 22px;
+  width:100%; max-width:340px; text-align:center;
+  box-shadow:0 18px 44px rgba(47,67,86,.25);
+  display:flex; flex-direction:column; align-items:center;
+}
+.sheet h2{margin:0 0 6px; font-size:22px;}
+.sheet .btn{min-width:220px;}
+.sheet-sub{color:var(--sub); margin:4px 0 8px; font-size:14.5px;}
+.sheet-sub b{color:var(--ink);}
+.res-score{font-size:64px; font-weight:800; line-height:1.1; font-variant-numeric:tabular-nums;}
+.res-label{color:var(--sub); font-size:13px; letter-spacing:.12em; margin-bottom:6px;}
+.res-new{color:#c9932b; font-weight:700; font-size:16px; margin:2px 0;}
